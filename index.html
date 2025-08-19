@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en"></html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mouse Behavior Tracking</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .iframe-container {
+            position: relative;
+            margin: 20px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .figma-iframe {
+            border: none;
+        }
+        
+        .tracking-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            z-index: 1000;
+            pointer-events: none;
+        }
+        
+        .controls {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+        
+        .controls button {
+            margin: 5px;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .start-btn {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .stop-btn {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .download-btn {
+            background-color: #007bff;
+            color: white;
+        }
+        
+        .clear-btn {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .status {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        .status.tracking {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.stopped {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .stat-item {
+            background-color: #e9ecef;
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #495057;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #6c757d;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Mouse Behavior Tracking - Figma Prototype</h1>
+        <p>This page tracks user interactions with the Figma prototype below and stores the data in JSON format.</p>
+        
+        <div class="controls">
+            <button id="startTracking" class="start-btn">Start Tracking</button>
+            <button id="stopTracking" class="stop-btn">Stop Tracking</button>
+            <button id="downloadData" class="download-btn">Download JSON Data</button>
+            <button id="clearData" class="clear-btn">Clear Data</button>
+            
+            <div id="status" class="status stopped">
+                Tracking: <span id="trackingStatus">Stopped</span>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <div id="clickCount" class="stat-number">0</div>
+                    <div class="stat-label">Clicks</div>
+                </div>
+                <div class="stat-item">
+                    <div id="moveCount" class="stat-number">0</div>
+                    <div class="stat-label">Mouse Moves</div>
+                </div>
+                <div class="stat-item">
+                    <div id="hoverCount" class="stat-number">0</div>
+                    <div class="stat-label">Iframe Hovers</div>
+                </div>
+                <div class="stat-item">
+                    <div id="sessionDuration" class="stat-number">0s</div>
+                    <div class="stat-label">Session Duration</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="iframe-container" id="iframeContainer">
+            <div class="tracking-overlay" id="trackingOverlay"></div>
+            <iframe 
+                id="figmaIframe"
+                class="figma-iframe"
+                width="800" 
+                height="450" 
+                src="https://embed.figma.com/proto/8zXOLWuzB2MKW5VqASEArD/Wireframing--Copy-?node-id=0-258&p=f&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&embed-host=share" 
+                title="Figma Wireframing Prototype"
+                allowfullscreen>
+            </iframe>
+        </div>
+    </div>
+
+    <script>
+        class MouseBehaviorTracker {
+            constructor() {
+                this.isTracking = false;
+                this.trackingData = [];
+                this.sessionStartTime = null;
+                this.stats = {
+                    clicks: 0,
+                    mouseMoves: 0,
+                    iframeHovers: 0,
+                    sessionDuration: 0
+                };
+                
+                this.throttledMouseMove = this.throttle(this.handleMouseMove.bind(this), 100);
+                this.init();
+            }
+
+            init() {
+                this.bindEvents();
+                this.updateUI();
+            }
+
+            bindEvents() {
+                // Control buttons
+                document.getElementById('startTracking').addEventListener('click', () => this.startTracking());
+                document.getElementById('stopTracking').addEventListener('click', () => this.stopTracking());
+                document.getElementById('downloadData').addEventListener('click', () => this.downloadData());
+                document.getElementById('clearData').addEventListener('click', () => this.clearData());
+
+                // Global mouse events
+                document.addEventListener('click', this.handleClick.bind(this));
+                document.addEventListener('mousemove', this.throttledMouseMove);
+                document.addEventListener('keydown', this.handleKeyDown.bind(this));
+                document.addEventListener('keyup', this.handleKeyUp.bind(this));
+
+                // Iframe specific events
+                const iframeContainer = document.getElementById('iframeContainer');
+                const iframe = document.getElementById('figmaIframe');
+                
+                iframeContainer.addEventListener('mouseenter', this.handleIframeHover.bind(this));
+                iframeContainer.addEventListener('mouseleave', this.handleIframeLeave.bind(this));
+                
+                // Window events
+                window.addEventListener('beforeunload', () => {
+                    if (this.isTracking) {
+                        this.addEvent('session_end', { reason: 'page_unload' });
+                    }
+                });
+
+                // Visibility change
+                document.addEventListener('visibilitychange', () => {
+                    if (this.isTracking) {
+                        this.addEvent('visibility_change', { 
+                            hidden: document.hidden,
+                            visibilityState: document.visibilityState 
+                        });
+                    }
+                });
+            }
+
+            startTracking() {
+                this.isTracking = true;
+                this.sessionStartTime = Date.now();
+                this.addEvent('session_start', { 
+                    userAgent: navigator.userAgent,
+                    viewport: {
+                        width: window.innerWidth,
+                        height: window.innerHeight
+                    },
+                    screen: {
+                        width: screen.width,
+                        height: screen.height
+                    }
+                });
+                this.updateUI();
+                this.startSessionTimer();
+                console.log('Mouse behavior tracking started');
+            }
+
+            stopTracking() {
+                if (this.isTracking) {
+                    this.addEvent('session_end', { 
+                        reason: 'manual_stop',
+                        duration: Date.now() - this.sessionStartTime 
+                    });
+                }
+                this.isTracking = false;
+                this.updateUI();
+                if (this.sessionTimer) {
+                    clearInterval(this.sessionTimer);
+                }
+                console.log('Mouse behavior tracking stopped');
+            }
+
+            startSessionTimer() {
+                this.sessionTimer = setInterval(() => {
+                    if (this.sessionStartTime) {
+                        const duration = Math.floor((Date.now() - this.sessionStartTime) / 1000);
+                        this.stats.sessionDuration = duration;
+                        document.getElementById('sessionDuration').textContent = duration + 's';
+                    }
+                }, 1000);
+            }
+
+            addEvent(type, data = {}) {
+                if (!this.isTracking && type !== 'session_end') return;
+
+                const event = {
+                    timestamp: Date.now(),
+                    type: type,
+                    sessionTime: this.sessionStartTime ? Date.now() - this.sessionStartTime : 0,
+                    url: window.location.href,
+                    ...data
+                };
+
+                this.trackingData.push(event);
+                console.log('Event tracked:', event);
+            }
+
+            handleClick(e) {
+                const rect = e.target.getBoundingClientRect();
+                const iframe = document.getElementById('figmaIframe');
+                const iframeRect = iframe.getBoundingClientRect();
+                
+                const isIframeClick = e.target === iframe || iframe.contains(e.target) || 
+                                     this.isPointInRect(e.clientX, e.clientY, iframeRect);
+
+                this.addEvent('click', {
+                    x: e.clientX,
+                    y: e.clientY,
+                    pageX: e.pageX,
+                    pageY: e.pageY,
+                    target: {
+                        tagName: e.target.tagName,
+                        id: e.target.id,
+                        className: e.target.className,
+                        textContent: e.target.textContent ? e.target.textContent.substring(0, 100) : ''
+                    },
+                    isIframeClick: isIframeClick,
+                    iframeRelative: isIframeClick ? {
+                        x: e.clientX - iframeRect.left,
+                        y: e.clientY - iframeRect.top
+                    } : null,
+                    button: e.button,
+                    buttons: e.buttons,
+                    ctrlKey: e.ctrlKey,
+                    shiftKey: e.shiftKey,
+                    altKey: e.altKey,
+                    metaKey: e.metaKey
+                });
+
+                this.stats.clicks++;
+                this.updateStats();
+            }
+
+            handleMouseMove(e) {
+                const iframe = document.getElementById('figmaIframe');
+                const iframeRect = iframe.getBoundingClientRect();
+                const isOverIframe = this.isPointInRect(e.clientX, e.clientY, iframeRect);
+
+                this.addEvent('mousemove', {
+                    x: e.clientX,
+                    y: e.clientY,
+                    pageX: e.pageX,
+                    pageY: e.pageY,
+                    isOverIframe: isOverIframe,
+                    iframeRelative: isOverIframe ? {
+                        x: e.clientX - iframeRect.left,
+                        y: e.clientY - iframeRect.top
+                    } : null,
+                    movementX: e.movementX,
+                    movementY: e.movementY
+                });
+
+                this.stats.mouseMoves++;
+                if (this.stats.mouseMoves % 10 === 0) { // Update UI every 10 moves to avoid too frequent updates
+                    this.updateStats();
+                }
+            }
+
+            handleIframeHover(e) {
+                this.addEvent('iframe_hover_start', {
+                    x: e.clientX,
+                    y: e.clientY
+                });
+                this.stats.iframeHovers++;
+                this.updateStats();
+            }
+
+            handleIframeLeave(e) {
+                this.addEvent('iframe_hover_end', {
+                    x: e.clientX,
+                    y: e.clientY
+                });
+            }
+
+            handleKeyDown(e) {
+                this.addEvent('keydown', {
+                    key: e.key,
+                    code: e.code,
+                    keyCode: e.keyCode,
+                    ctrlKey: e.ctrlKey,
+                    shiftKey: e.shiftKey,
+                    altKey: e.altKey,
+                    metaKey: e.metaKey,
+                    repeat: e.repeat
+                });
+            }
+
+            handleKeyUp(e) {
+                this.addEvent('keyup', {
+                    key: e.key,
+                    code: e.code,
+                    keyCode: e.keyCode
+                });
+            }
+
+            isPointInRect(x, y, rect) {
+                return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+            }
+
+            throttle(func, limit) {
+                let inThrottle;
+                return function() {
+                    const args = arguments;
+                    const context = this;
+                    if (!inThrottle) {
+                        func.apply(context, args);
+                        inThrottle = true;
+                        setTimeout(() => inThrottle = false, limit);
+                    }
+                }
+            }
+
+            updateUI() {
+                const status = document.getElementById('status');
+                const trackingStatus = document.getElementById('trackingStatus');
+                
+                if (this.isTracking) {
+                    status.className = 'status tracking';
+                    trackingStatus.textContent = 'Active';
+                } else {
+                    status.className = 'status stopped';
+                    trackingStatus.textContent = 'Stopped';
+                }
+            }
+
+            updateStats() {
+                document.getElementById('clickCount').textContent = this.stats.clicks;
+                document.getElementById('moveCount').textContent = this.stats.mouseMoves;
+                document.getElementById('hoverCount').textContent = this.stats.iframeHovers;
+            }
+
+            downloadData() {
+                const data = {
+                    metadata: {
+                        exportDate: new Date().toISOString(),
+                        totalEvents: this.trackingData.length,
+                        sessionDuration: this.stats.sessionDuration,
+                        stats: this.stats,
+                        userAgent: navigator.userAgent,
+                        url: window.location.href
+                    },
+                    events: this.trackingData
+                };
+
+                const jsonString = JSON.stringify(data, null, 2);
+                const blob = new Blob([jsonString], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `mouse-tracking-data-${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                console.log('Tracking data downloaded');
+            }
+
+            clearData() {
+                if (confirm('Are you sure you want to clear all tracking data?')) {
+                    this.trackingData = [];
+                    this.stats = {
+                        clicks: 0,
+                        mouseMoves: 0,
+                        iframeHovers: 0,
+                        sessionDuration: 0
+                    };
+                    this.updateStats();
+                    console.log('Tracking data cleared');
+                }
+            }
+        }
+
+        // Initialize the tracker when the page loads
+        window.addEventListener('DOMContentLoaded', () => {
+            window.mouseTracker = new MouseBehaviorTracker();
+        });
+    </script>
+</body>
+
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        
+    </head>
+
+</html>

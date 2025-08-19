@@ -5,23 +5,26 @@ This repository contains interactive demos for user behavior tracking and AI-pow
 ## 🎯 Demos
 
 ### [Live Tracking Demo](index.html)
+
 - Real-time mouse behavior tracking on Figma prototype
 - Click, hover, and movement detection
 - JSON data export functionality
 
 ### [AI Analytics Dashboard](report.html)
+
 - Comprehensive behavior analytics
 - AI-generated insights and recommendations
 - Interactive heatmaps and user journey analysis
 
 ### [Demo Landing Page](demo-index.html)
+
 - Overview of both demos
 - Feature highlights and tech stack
 
 ## 🚀 Features
 
 - ✅ Real-time mouse tracking
-- ✅ Click & hover detection  
+- ✅ Click & hover detection
 - ✅ JSON data export
 - ✅ AI-powered insights
 - ✅ Interactive heatmaps

@@ -1,250 +1,254 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>User Behavior Tracking Demos</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: #333;
-            line-height: 1.6;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: #333;
+        line-height: 1.6;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
 
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 40px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+        text-align: center;
+      }
+
+      .header {
+        margin-bottom: 40px;
+      }
+
+      .header h1 {
+        font-size: 3em;
+        margin-bottom: 15px;
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .header p {
+        font-size: 1.2em;
+        color: #666;
+        margin-bottom: 20px;
+      }
+
+      .demos-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+        margin-bottom: 40px;
+      }
+
+      .demo-card {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 30px;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+      }
+
+      .demo-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        border-color: #667eea;
+      }
+
+      .demo-icon {
+        font-size: 3em;
+        margin-bottom: 20px;
+      }
+
+      .demo-title {
+        font-size: 1.5em;
+        color: #2c3e50;
+        margin-bottom: 15px;
+        font-weight: bold;
+      }
+
+      .demo-description {
+        color: #666;
+        margin-bottom: 25px;
+        line-height: 1.6;
+      }
+
+      .demo-button {
+        display: inline-block;
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        color: white;
+        padding: 12px 25px;
+        text-decoration: none;
+        border-radius: 25px;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 0.9em;
+      }
+
+      .demo-button:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+      }
+
+      .features {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 30px;
+        margin-bottom: 30px;
+      }
+
+      .features h3 {
+        color: #2c3e50;
+        margin-bottom: 20px;
+        font-size: 1.3em;
+      }
+
+      .features-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        text-align: left;
+      }
+
+      .feature-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #555;
+      }
+
+      .feature-item::before {
+        content: "✓";
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        color: white;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .tech-stack {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-top: 30px;
+      }
+
+      .tech-item {
+        background: #e9ecef;
+        color: #495057;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 0.9em;
+        font-weight: 500;
+      }
+
+      .footer {
+        margin-top: 40px;
+        padding-top: 30px;
+        border-top: 2px solid #e9ecef;
+        color: #666;
+      }
+
+      @media (max-width: 768px) {
         .container {
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 40px;
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
-            text-align: center;
-        }
-
-        .header {
-            margin-bottom: 40px;
+          margin: 20px;
+          padding: 30px 20px;
         }
 
         .header h1 {
-            font-size: 3em;
-            margin-bottom: 15px;
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .header p {
-            font-size: 1.2em;
-            color: #666;
-            margin-bottom: 20px;
+          font-size: 2.2em;
         }
 
         .demos-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 30px;
-            margin-bottom: 40px;
+          grid-template-columns: 1fr;
         }
-
-        .demo-card {
-            background: #f8f9fa;
-            border-radius: 15px;
-            padding: 30px;
-            transition: all 0.3s ease;
-            border: 2px solid transparent;
-        }
-
-        .demo-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
-            border-color: #667eea;
-        }
-
-        .demo-icon {
-            font-size: 3em;
-            margin-bottom: 20px;
-        }
-
-        .demo-title {
-            font-size: 1.5em;
-            color: #2c3e50;
-            margin-bottom: 15px;
-            font-weight: bold;
-        }
-
-        .demo-description {
-            color: #666;
-            margin-bottom: 25px;
-            line-height: 1.6;
-        }
-
-        .demo-button {
-            display: inline-block;
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            color: white;
-            padding: 12px 25px;
-            text-decoration: none;
-            border-radius: 25px;
-            font-weight: bold;
-            transition: all 0.3s ease;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-size: 0.9em;
-        }
-
-        .demo-button:hover {
-            transform: scale(1.05);
-            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
-        }
-
-        .features {
-            background: #f8f9fa;
-            border-radius: 15px;
-            padding: 30px;
-            margin-bottom: 30px;
-        }
-
-        .features h3 {
-            color: #2c3e50;
-            margin-bottom: 20px;
-            font-size: 1.3em;
-        }
-
-        .features-list {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            text-align: left;
-        }
-
-        .feature-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            color: #555;
-        }
-
-        .feature-item::before {
-            content: '✓';
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            color: white;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-            font-weight: bold;
-        }
-
-        .tech-stack {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            flex-wrap: wrap;
-            margin-top: 30px;
-        }
-
-        .tech-item {
-            background: #e9ecef;
-            color: #495057;
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-size: 0.9em;
-            font-weight: 500;
-        }
-
-        .footer {
-            margin-top: 40px;
-            padding-top: 30px;
-            border-top: 2px solid #e9ecef;
-            color: #666;
-        }
-
-        @media (max-width: 768px) {
-            .container {
-                margin: 20px;
-                padding: 30px 20px;
-            }
-
-            .header h1 {
-                font-size: 2.2em;
-            }
-
-            .demos-grid {
-                grid-template-columns: 1fr;
-            }
-        }
+      }
     </style>
-</head>
-<body>
+  </head>
+  <body>
     <div class="container">
-        <div class="header">
-            <h1>🎯 User Behavior Tracking</h1>
-            <p>Advanced analytics and AI-powered insights for web interactions</p>
+      <div class="header">
+        <h1>🎯 User Behavior Tracking</h1>
+        <p>Advanced analytics and AI-powered insights for web interactions</p>
+      </div>
+
+      <div class="demos-grid">
+        <div class="demo-card">
+          <div class="demo-icon">📊</div>
+          <h3 class="demo-title">Live Tracking Demo</h3>
+          <p class="demo-description">
+            Interactive Figma prototype with real-time mouse behavior tracking.
+            Start tracking, interact with the interface, and download your data
+            as JSON.
+          </p>
+          <a href="index.html" class="demo-button">Try Live Demo</a>
         </div>
 
-        <div class="demos-grid">
-            <div class="demo-card">
-                <div class="demo-icon">📊</div>
-                <h3 class="demo-title">Live Tracking Demo</h3>
-                <p class="demo-description">
-                    Interactive Figma prototype with real-time mouse behavior tracking. 
-                    Start tracking, interact with the interface, and download your data as JSON.
-                </p>
-                <a href="index.html" class="demo-button">Try Live Demo</a>
-            </div>
-
-            <div class="demo-card">
-                <div class="demo-icon">🤖</div>
-                <h3 class="demo-title">AI Analytics Dashboard</h3>
-                <p class="demo-description">
-                    Comprehensive analytics dashboard with AI-generated insights, heatmaps, 
-                    user journey analysis, and behavioral pattern recognition.
-                </p>
-                <a href="report.html" class="demo-button">View Dashboard</a>
-            </div>
+        <div class="demo-card">
+          <div class="demo-icon">🤖</div>
+          <h3 class="demo-title">AI Analytics Dashboard</h3>
+          <p class="demo-description">
+            Comprehensive analytics dashboard with AI-generated insights,
+            heatmaps, user journey analysis, and behavioral pattern recognition.
+          </p>
+          <a href="report.html" class="demo-button">View Dashboard</a>
         </div>
+      </div>
 
-        <div class="features">
-            <h3>🚀 Key Features</h3>
-            <div class="features-list">
-                <div class="feature-item">Real-time mouse tracking</div>
-                <div class="feature-item">Click & hover detection</div>
-                <div class="feature-item">JSON data export</div>
-                <div class="feature-item">AI-powered insights</div>
-                <div class="feature-item">Interactive heatmaps</div>
-                <div class="feature-item">User journey analysis</div>
-                <div class="feature-item">Engagement scoring</div>
-                <div class="feature-item">Mobile responsive</div>
-            </div>
+      <div class="features">
+        <h3>🚀 Key Features</h3>
+        <div class="features-list">
+          <div class="feature-item">Real-time mouse tracking</div>
+          <div class="feature-item">Click & hover detection</div>
+          <div class="feature-item">JSON data export</div>
+          <div class="feature-item">AI-powered insights</div>
+          <div class="feature-item">Interactive heatmaps</div>
+          <div class="feature-item">User journey analysis</div>
+          <div class="feature-item">Engagement scoring</div>
+          <div class="feature-item">Mobile responsive</div>
         </div>
+      </div>
 
-        <div class="tech-stack">
-            <span class="tech-item">HTML5</span>
-            <span class="tech-item">CSS3</span>
-            <span class="tech-item">JavaScript</span>
-            <span class="tech-item">Chart.js</span>
-            <span class="tech-item">D3.js</span>
-            <span class="tech-item">Responsive Design</span>
-        </div>
+      <div class="tech-stack">
+        <span class="tech-item">HTML5</span>
+        <span class="tech-item">CSS3</span>
+        <span class="tech-item">JavaScript</span>
+        <span class="tech-item">Chart.js</span>
+        <span class="tech-item">D3.js</span>
+        <span class="tech-item">Responsive Design</span>
+      </div>
 
-        <div class="footer">
-            <p>Built with modern web technologies for advanced user behavior analytics</p>
-        </div>
+      <div class="footer">
+        <p>
+          Built with modern web technologies for advanced user behavior
+          analytics
+        </p>
+      </div>
     </div>
-</body>
+  </body>
 </html>
